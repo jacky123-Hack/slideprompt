@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Emergent Like Website and App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#09090b;--panel:#121215;--panel2:#17171c;--line:#26262e;--text:#f4f4f5;--muted:#a1a1aa;--accent:#c6f16d;--accent-ink:#162006;--radius:18px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Sora,system-ui,-apple-system,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;min-height:40px}
+a{color:inherit}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,9,11,.92);backdrop-filter:blur(12px);z-index:20}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.03em;font-size:20px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:19px}
+.topnav{display:flex;gap:6px;align-items:center}
+.topnav a{text-decoration:none;color:var(--muted);padding:10px 12px;border-radius:10px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
+.topnav a:hover{color:var(--text);background:var(--panel2)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:13px;display:inline-flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.wrap{max-width:1440px;margin:0 auto;padding:26px 22px 50px}
+.hero{padding:18px 2px 24px;display:flex;justify-content:space-between;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.hero h1{font-size:clamp(38px,6vw,72px);line-height:.98;letter-spacing:-.055em;margin:0;max-width:760px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);max-width:520px;line-height:1.65;margin:14px 0 0;font-size:16px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 16px;min-width:118px}
+.stat b{display:block;font-size:20px}.stat span{color:var(--muted);font-size:12px}
+.studio{display:grid;grid-template-columns:390px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.panel h2{margin:0 0 6px;font-size:19px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 16px}
+label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin:18px 0 8px}
+label:first-of-type{margin-top:0}
+textarea{width:100%;min-height:118px;resize:vertical;background:#0d0d10;border:1px solid var(--line);border-radius:14px;color:var(--text);padding:14px;line-height:1.55;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:#d4d4d8;border-radius:999px;padding:9px 12px;font-size:12.5px;min-height:38px}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0d0d10;border:1px solid var(--line);padding:5px;border-radius:13px}
+.seg button{background:transparent;border:0;color:var(--muted);border-radius:9px;padding:9px 4px;font-size:13px;font-weight:600}
+.seg button.active{background:var(--text);color:#09090b}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select,input[type=text]{width:100%;background:#0d0d10;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;min-height:44px;outline:none}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatch{width:40px;height:40px;border-radius:50%;border:2px solid transparent;padding:3px;background:transparent}
+.swatch i{display:block;width:100%;height:100%;border-radius:50%}
+.swatch.active{border-color:#fff}
+.build-btn{width:100%;margin-top:22px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:14px;padding:16px;font-weight:800;font-size:16px;display:flex;justify-content:center;gap:10px;align-items:center}
+.build-btn:disabled{opacity:.55;cursor:wait}
+.build-btn:hover:not(:disabled){filter:brightness(1.06)}
+.steps{margin-top:18px;display:none;gap:9px}
+.steps.show{display:grid}
+.step{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13.5px;padding:10px 12px;background:#0d0d10;border:1px solid var(--line);border-radius:11px}
+.step .ic{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;flex:0 0 auto}
+.step.doing{color:var(--text);border-color:#3f6212}
+.step.done{color:#d9f99d}
+.step.done .ic{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.spin{width:13px;height:13px;border:2px solid #3f3f46;border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.recent{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.recent h3{margin:0 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.recent-item{width:100%;text-align:left;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:13px;line-height:1.4}
+.recent-item span{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.empty{color:var(--muted);font-size:13px}
+.preview-panel{padding:0;overflow:hidden}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;background:#0d0d10;border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px}
+.tabs button{background:transparent;border:0;color:var(--muted);border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px}
+.tabs button.active{background:var(--text);color:#09090b}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tool{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 13px;font-size:13px;font-weight:600}
+.tool.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.browserbar{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);background:#0d0d10}
+.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;display:block}
+.url{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--muted);font-family:"JetBrains Mono",monospace;font-size:12.5px;padding:9px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage{background:radial-gradient(circle at 50% 0,#1c1c22,#0d0d10 65%);padding:22px;display:flex;justify-content:center;min-height:640px}
+.frame-wrap{width:100%;transition:width .35s ease}
+.frame-wrap.mobile{width:min(390px,100%)}
+iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:16px;background:#fff;display:block}
+.frame-wrap.mobile iframe{border-radius:30px;height:680px}
+.codeview{display:none;background:#0a0a0d;min-height:640px;max-height:760px;overflow:auto;padding:20px}
+.codeview pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.65;color:#d4d4d8;white-space:pre-wrap;word-break:break-word}
+.statusbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.statusbar b{color:#d9f99d}
+.templates{margin-top:34px}
+.templates h2{font-size:28px;letter-spacing:-.03em;margin:0 0 6px}
+.templates>p{color:var(--muted);margin:0 0 18px}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--text);min-height:150px}
+.tcard:hover{border-color:#52525b;transform:translateY(-2px)}
+.tcard .emoji{font-size:28px;display:block;margin-bottom:14px}
+.tcard b{display:block;font-size:16px;margin-bottom:6px}
+.tcard span{color:var(--muted);font-size:13px;line-height:1.5}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+.how div{border-top:1px solid var(--line);padding:20px 4px}
+.how b{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:13px}
+.how h3{margin:10px 0 7px;font-size:18px}
+.how p{color:var(--muted);line-height:1.6;font-size:14px;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--text);color:#09090b;font-weight:700;padding:13px 18px;border-radius:999px;z-index:50;transition:transform .3s;box-shadow:0 16px 40px rgba(0,0,0,.45);font-size:14px}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:980px){.studio{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,1fr)}.topnav a{display:none}.stage{padding:14px;min-height:560px}iframe{height:580px}}
+@media(max-width:560px){.wrap{padding:18px 14px 40px}.topbar{padding:13px 14px}.pill{display:none}.tgrid,.how{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.hero{padding-top:8px}.stage{padding:10px}.codeview{padding:14px}iframe{height:560px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark">✦</span> forge<span style="color:var(--accent)">.</span></div>
+  <nav class="topnav">
+    <a href="#studio">Builder</a><a href="#templates">Templates</a><a href="#how">How it works</a>
+    <span class="pill"><span class="dot"></span> Builder ready</span>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Describe it.<br><em>Watch it build.</em></h1>
+      <p>Students: just type your topic — Forge automatically makes your PPT or PDF presentation. 100% free, no API token, no paid domain. Websites and apps too.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statBuilds">0</b><span>builds this session</span></div>
+      <div class="stat"><b>10</b><span>templates</span></div>
+      <div class="stat"><b>HTML · PPT · PDF</b><span>export ready</span></div>
+    </div>
+  </section>
+
+  <section class="studio" id="studio">
+    <div class="panel">
+      <h2>What do you want to build?</h2>
+      <p class="sub">Just give a prompt — a business idea, or a student topic like “PPT about climate change”. Forge builds the layout, slides or document for you.</p>
+
+      <label for="prompt">Your prompt</label>
+      <textarea id="prompt">Make a PPT about cybercrime awareness for students</textarea>
+      <div class="chips" id="chips"></div>
+
+      <label>Build type</label>
+      <div class="seg" id="typeSeg">
+        <button type="button" data-type="ppt" class="active">📊 PPT slides</button>
+        <button type="button" data-type="pdf">📄 PDF doc</button>
+        <button type="button" data-type="website">Website</button>
+        <button type="button" data-type="webapp">Web app</button>
+        <button type="button" data-type="mobile">Mobile app</button>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label for="styleSel">Style</label>
+          <select id="styleSel">
+            <option value="modern">Modern</option>
+            <option value="minimal">Minimal</option>
+            <option value="bold">Bold</option>
+            <option value="luxury">Luxury</option>
+            <option value="playful">Playful</option>
+          </select>
+        </div>
+        <div>
+          <label for="nameInput">App name</label>
+          <input type="text" id="nameInput" placeholder="Auto from prompt">
+        </div>
+      </div>
+
+      <label>Accent colour</label>
+      <div class="swatches" id="swatches"></div>
+
+      <button class="build-btn" id="buildBtn" type="button">✦ Build my app</button>
+
+      <div class="steps" id="steps" aria-live="polite"></div>
+
+      <div class="recent">
+        <h3>Recent builds</h3>
+        <div id="recentList"><p class="empty">Your builds in this session will appear here.</p></div>
+      </div>
+    </div>
+
+    <div class="panel preview-panel">
+      <div class="toolbar">
+        <div class="tabs">
+          <button type="button" id="tabPreview" class="active">Preview</button>
+          <button type="button" id="tabCode">&lt;/&gt; Code</button>
+        </div>
+        <div class="tools">
+          <button type="button" class="tool" id="deviceBtn">📱 Mobile view</button>
+          <button type="button" class="tool" id="copyBtn">Copy code</button>
+          <button type="button" class="tool primary" id="downloadBtn">Download HTML</button>
+        </div>
+      </div>
+      <div class="browserbar">
+        <div class="dots"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#4ade80"></i></div>
+        <div class="url" id="urlBar">forge.app/preview/coffee-shop</div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="frame-wrap" id="frameWrap">
+          <iframe id="preview" title="Generated app preview"></iframe>
+        </div>
+      </div>
+      <div class="codeview" id="codeView"><pre id="codeText"></pre></div>
+      <div class="statusbar">
+        <span id="statusText"><b>● Ready</b> — edit the prompt and build again</span>
+        <span id="metaText"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="templates" id="templates">
+    <h2>Start from an idea</h2>
+    <p>Tap any template — it fills the prompt and builds instantly.</p>
+    <div class="tgrid" id="tgrid"></div>
+  </section>
+
+  <section class="how" id="how">
+    <div><b>01</b><h3>Prompt</h3><p>Describe it in plain words — a shop, dashboard, portfolio, or a student topic for a PPT or PDF.</p></div>
+    <div><b>02</b><h3>Generate</h3><p>Forge builds the layout, slides or document, applies your style and colour, and renders a live preview.</p></div>
+    <div><b>03</b><h3>Ship it</h3><p>Download it as HTML, a PowerPoint .pptx, or a PDF — ready to submit, present or host for free.</p></div>
+  </section>
+</main>
+
+<div class="toast" id="toast">Done</div>
+
+<script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script>
+var state={type:'ppt',color:'#c6f16d',colorName:'Lime',builds:0,currentHTML:'',currentName:'App',history:[]};
+
+var COLORS=[
+ {name:'Lime',hex:'#a3e635'},{name:'Violet',hex:'#8b5cf6'},{name:'Sky',hex:'#38bdf8'},
+ {name:'Coral',hex:'#fb7185'},{name:'Amber',hex:'#f59e0b'},{name:'Emerald',hex:'#10b981'},{name:'Ink',hex:'#111827'}
+];
+var IDEAS=[
+ 'Make a PPT about climate change for students',
+ 'Make a PDF about the impact of social media on students',
+ 'A modern coffee shop website with menu and online ordering',
+ 'A fitness tracking app with workouts and progress charts',
+ 'An online clothing store with products and cart',
+ 'A portfolio website for a photographer',
+ 'A restaurant website with menu and table booking',
+ 'A finance dashboard app with balance and transactions'
+];
+var TEMPLATES=[
+ {icon:'☕',title:'Coffee Shop',desc:'Menu, best sellers and ordering for a café.',prompt:IDEAS[2],type:'website'},
+ {icon:'🏋️',title:'Fitness App',desc:'Workouts, streaks and weekly progress.',prompt:IDEAS[3],type:'mobile'},
+ {icon:'🛍️',title:'Online Store',desc:'Product grid, prices and a cart-ready layout.',prompt:IDEAS[4],type:'website'},
+ {icon:'📸',title:'Portfolio',desc:'Gallery-first showcase for creative work.',prompt:IDEAS[5],type:'website'},
+ {icon:'🍽️',title:'Restaurant',desc:'Menu highlights and table reservations.',prompt:IDEAS[6],type:'website'},
+ {icon:'💳',title:'Finance Dashboard',desc:'Balance, spending and recent activity.',prompt:IDEAS[7],type:'webapp'},
+ {icon:'🎓',title:'Course Platform',desc:'Lessons, progress and student dashboard.',prompt:'An online course platform app with lessons and student progress',type:'webapp'},
+ {icon:'🏠',title:'Real Estate',desc:'Property listings with prices and search.',prompt:'A real estate website with property listings and search',type:'website'},
+ {icon:'📊',title:'Student PPT',desc:'8-slide presentation from just a topic prompt.',prompt:'Make a PPT presentation about cybercrime awareness for students',type:'ppt'},
+ {icon:'📄',title:'Student PDF',desc:'Assignment-style document, ready to download.',prompt:'Make a PDF document about the impact of social media on students',type:'pdf'}
+];
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my-app'}
+
+function detect(prompt){
+  var p=prompt.toLowerCase();
+  if(/coffee|cafe|café|bakery/.test(p))return 'coffee';
+  if(/fitness|gym|workout|health|yoga/.test(p))return 'fitness';
+  if(/store|shop|clothing|ecommerce|e-commerce|fashion|products/.test(p))return 'store';
+  if(/portfolio|photographer|designer|artist/.test(p))return 'portfolio';
+  if(/restaurant|food|dining|pizza|burger/.test(p))return 'restaurant';
+  if(/finance|bank|money|budget|dashboard|analytics/.test(p))return 'finance';
+  if(/course|learn|education|student|school/.test(p))return 'course';
+  if(/real estate|property|homes|apartment/.test(p))return 'estate';
+  if(/travel|hotel|tour/.test(p))return 'travel';
+  return 'generic';
+}
+function autoName(kind,prompt){
+  var custom=document.getElementById('nameInput').value.trim();
+  if(custom)return custom;
+  var names={coffee:'Brew & Bean',fitness:'PulseFit',store:'NOVA Store',portfolio:'Alex Carter',restaurant:'Saffron Table',finance:'Vault Finance',course:'LearnLoop',estate:'Haven Homes',travel:'Wanderly',generic:'Launchpad'};
+  return names[kind]||'Launchpad';
+}
+
+var CONTENT={
+ coffee:{tag:'Small-batch coffee, baked goods and slow mornings.',cta:'Order ahead',cards:[['☕','Espresso Classics','Rich, balanced shots pulled to order.','€3.50'],['🥐','Fresh Pastries','Croissants and bakes from our oven daily.','€4.20'],['🧊','Cold Brew Bar','18-hour steep, served over clear ice.','€5.00']],listTitle:'Today\u2019s menu',list:[['Flat White','€4.50'],['Cappuccino','€4.00'],['Matcha Latte','€5.50'],['Almond Croissant','€4.20']]},
+ fitness:{tag:'Train smarter with plans that adapt to you.',cta:'Start workout',cards:[['🔥','Today\u2019s Burn','420 kcal · 38 min session','Active'],['💪','Strength Plan','Upper body · Week 4 of 8','On track'],['🏃','5K Progress','Best pace improved by 12%','New record']],listTitle:'This week',list:[['Monday — Push day','Done'],['Wednesday — Legs','Done'],['Friday — Full body','Today'],['Sunday — Recovery run','Planned']]},
+ store:{tag:'New season essentials, designed to last.',cta:'Shop the drop',cards:[['🧥','Overshirt Jacket','Heavyweight cotton twill','€89'],['👟','Court Sneakers','Full-grain leather upper','€129'],['🎒','Everyday Backpack','Water-resistant, 20L','€74']],listTitle:'Best sellers',list:[['Relaxed Hoodie','€59'],['Straight Jeans','€79'],['Canvas Tote','€29'],['Wool Beanie','€24']]},
+ portfolio:{tag:'Photography that finds the quiet moment.',cta:'Book a shoot',cards:[['🌆','City Stories','Street series, 2024–26','24 photos'],['💍','Weddings','Candid, warm, unposed','18 weddings'],['🏔️','Landscapes','Alpine light studies','31 photos']],listTitle:'Recent work',list:[['Riga Old Town at dawn','Series'],['Coastal wedding, Jūrmala','Wedding'],['Dolomites in winter','Travel'],['Studio portraits','Portrait']]},
+ restaurant:{tag:'Seasonal plates, wood fire, zero fuss.',cta:'Book a table',cards:[['🍝','Handmade Pasta','Rolled fresh every morning','€16'],['🥩','Wood-Fired Grill','Dry-aged, smoked butter','€28'],['🍰','Dessert of the Day','Ask your server','€9']],listTitle:'Chef\u2019s menu',list:[['Burrata & heirloom tomato','€12'],['Charred octopus','€18'],['Truffle risotto','€21'],['Basque cheesecake','€9']]},
+ finance:{tag:'Your money, clear at a glance.',cta:'Add money',cards:[['💰','Total balance','Across 3 accounts','€4,280'],['📈','Saved this month','18% above your goal','+€640'],['🎯','Travel fund','72% of €2,000 target','€1,440']],listTitle:'Recent activity',list:[['Salary — Studio North','+€1,850'],['Groceries — Rimi','−€42.10'],['Transport pass','−€30.00'],['Freelance payout','+€320']]},
+ course:{tag:'Learn in short lessons, keep the streak alive.',cta:'Continue learning',cards:[['🎨','UI Design Basics','12 lessons · Beginner','68% done'],['💻','JavaScript Path','40 lessons · Intermediate','32% done'],['📊','Data Skills','18 lessons · All levels','New']],listTitle:'Up next',list:[['Colour theory in practice','12 min'],['Flexbox deep dive','18 min'],['Your first dashboard','24 min'],['Portfolio review','Live Fri']]},
+ estate:{tag:'Homes matched to how you actually live.',cta:'Search homes',cards:[['🏡','Garden House, Āgenskalns','4 bed · 148 m² · garden','€289,000'],['🏢','Old Town Apartment','2 bed · 76 m² · balcony','€175,000'],['🌲','Forest Cabin, Sigulda','3 bed · 96 m² · sauna','€142,000']],listTitle:'New listings',list:[['Mežaparks villa','€460,000'],['Centre studio','€89,000'],['Jūrmala beach flat','€210,000'],['Imanta family home','€165,000']]},
+ travel:{tag:'Trips planned around the moments that matter.',cta:'Plan my trip',cards:[['🇮🇹','Rome in 3 days','Food, ruins, golden hour','From €340'],['🇯🇵','Kyoto slow travel','Temples and tea houses','From €890'],['🇵🇹','Lisbon weekends','Trams, tiles, custard tarts','From €260']],listTitle:'Trending now',list:[['Reykjavík northern lights','4 days'],['Marrakech medina guide','3 days'],['Swiss rail journey','6 days'],['Bali island hop','9 days']]},
+ generic:{tag:'A cleaner way to get things done, together.',cta:'Get started free',cards:[['⚡','Fast by default','Set up in minutes, not days','2 min'],['🧩','Fits your stack','Connect the tools you use','40+ apps'],['🛡️','Private & secure','Your data stays yours','SOC 2']],listTitle:'What\u2019s inside',list:[['Smart dashboard','Included'],['Team collaboration','Included'],['Reports & exports','Included'],['Priority support','Pro']]}
+};
+
+function topicFromPrompt(prompt){
+  var t=prompt.trim()
+    .replace(/^(please\s+)?(make|create|generate|build|prepare|write)\s+(me\s+)?(a|an|the)?\s*/i,'')
+    .replace(/\s+for students\.?$/i,'')
+    .replace(/\.$/,'').trim();
+  var prev;
+  do{prev=t;
+    t=t.replace(/^(ppt|powerpoint|presentation|slides?|pdf|document|doc|assignment|essay|report)\s+/i,'')
+       .replace(/^(about|on|for|regarding)\s+/i,'').trim();
+  }while(t!==prev);
+  if(!t)t=prompt.trim();
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function slideData(topic){
+  var T=topic;
+  return [
+   {title:T,sub:'A student presentation',bullets:[]},
+   {title:'Introduction',bullets:['What is '+T.toLowerCase()+' — and why does it matter today?','A quick look at the background and key ideas','What this presentation will cover']},
+   {title:'Why It Matters',bullets:['It affects students, families and communities every day','Understanding it helps us make better decisions','Small actions can create a big positive change']},
+   {title:'Key Points',bullets:['The main causes and contributing factors','How it works — step by step','Real examples from everyday life']},
+   {title:'Advantages & Opportunities',bullets:['Benefits when handled the right way','New skills and opportunities it creates','Positive examples worth copying']},
+   {title:'Challenges & Risks',bullets:['Common problems people face','Mistakes to avoid','Who is most affected — and why']},
+   {title:'Solutions & Best Practices',bullets:['Practical steps anyone can start today','Role of schools, families and community','Tools and habits that actually help']},
+   {title:'Conclusion',bullets:['Key takeaway: awareness leads to action','Start small, stay consistent','Thank you — questions welcome! 🙋']}
+  ];
+}
+function docData(topic){
+  var T=topic;
+  return [
+   {h:'Introduction',p:[T+' is a topic that touches the daily life of students and society. This document explains what it means, why it matters, and what can be done about it, in clear and simple language.'],b:[]},
+   {h:'Background',p:['To understand '+T.toLowerCase()+', we first look at how it developed and the factors behind it. Technology, social habits and awareness all play an important role.'],b:['Historical and social background','Main factors involved','Current situation today']},
+   {h:'Key Points',p:['The following points summarise the most important ideas a student should know about this topic.'],b:['Definition and core concepts explained simply','Causes, effects and real-life examples','Advantages, opportunities and positive uses','Challenges, risks and common mistakes']},
+   {h:'Impact on Students and Society',p:['Students are among the most affected groups. The impact can be seen in studies, health, relationships and future opportunities — both positive and negative depending on how the topic is handled.'],b:[]},
+   {h:'Solutions and Recommendations',p:['Awareness is the first step. With the right habits, guidance from teachers and family, and responsible use of available tools, the negative effects can be reduced and the benefits increased.'],b:['Start with awareness and education','Follow simple daily best practices','Seek help and guidance when needed']},
+   {h:'Conclusion',p:['In conclusion, '+T.toLowerCase()+' is important for every student to understand. With knowledge and responsible action, we can turn challenges into opportunities and build a better future.'],b:[]}
+  ];
+}
+function outlineText(title,items,isSlides){
+  var out=title+'\n'+'='.repeat(Math.min(title.length,50))+'\n\n';
+  items.forEach(function(s,i){
+    out+=(isSlides?('Slide '+(i+1)+': '):((i+1)+'. '))+(s.title||s.h)+'\n';
+    if(s.sub)out+='   '+s.sub+'\n';
+    (s.p||[]).forEach(function(p){out+='   '+p+'\n'});
+    (s.bullets||s.b||[]).forEach(function(b){out+='   • '+b+'\n'});
+    out+='\n';
+  });
+  return out;
+}
+function generateSlides(prompt){
+  var topic=topicFromPrompt(prompt);
+  var name=document.getElementById('nameInput').value.trim()||topic;
+  var slides=slideData(topic), accent=state.color;
+  var slidesHtml=slides.map(function(s,i){
+    var body=i===0
+      ?'<p class="sub2">'+esc(s.sub)+'</p><p class="hint">Use ← → keys or the buttons below</p>'
+      :'<ul>'+s.bullets.map(function(b){return '<li>'+esc(b)+'</li>'}).join('')+'</ul>';
+    return '<section class="slide'+(i===0?' cover':'')+'"><span class="num">'+(i+1)+' / '+slides.length+'</span><h1>'+esc(s.title)+'</h1>'+body+'</section>';
+  }).join('');
+  var html='<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+'</title>'
+  +'<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b0b0e;color:#f4f4f5}'
+  +'.deck{max-width:960px;margin:0 auto;padding:28px 20px 20px}'
+  +'.slide{display:none;min-height:520px;border:1px solid #26262e;border-radius:22px;padding:52px 56px;background:linear-gradient(150deg,#17171c,#0e0e11);position:relative}'
+  +'.slide.on{display:block}.slide:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:22px 0 0 22px;background:'+accent+'}'
+  +'.num{position:absolute;top:22px;right:28px;color:#71717a;font-size:13px}'
+  +'h1{font-size:clamp(30px,5vw,48px);line-height:1.12;margin:0 0 26px;letter-spacing:-.02em}'
+  +'.cover h1{font-size:clamp(38px,6.5vw,64px);margin-top:90px}'
+  +'.sub2{color:'+accent+';font-size:20px;font-weight:600}.hint{color:#71717a}'
+  +'ul{font-size:clamp(17px,2.4vw,21px);line-height:1.5;padding-left:22px}li{margin:16px 0}li::marker{color:'+accent+'}'
+  +'.bar{display:flex;justify-content:space-between;align-items:center;max-width:960px;margin:0 auto;padding:6px 20px 28px}'
+  +'button{background:#1c1c22;color:#f4f4f5;border:1px solid #2e2e38;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;font-size:15px}'
+  +'button:hover{border-color:'+accent+'}.prog{height:6px;background:#26262e;border-radius:99px;max-width:960px;margin:14px auto 0;width:calc(100% - 40px)}'
+  +'.prog i{display:block;height:100%;background:'+accent+';border-radius:99px;transition:width .3s}'
+  +'@media(max-width:600px){.slide{padding:38px 26px;min-height:460px}.cover h1{margin-top:50px}}'
+  +'</style></head><body><div class="deck" id="deck">'+slidesHtml+'</div>'
+  +'<div class="prog"><i id="prog"></i></div>'
+  +'<div class="bar"><button onclick="move(-1)">← Prev</button><span id="count"></span><button onclick="move(1)">Next →</button></div>'
+  +'<script>var slides=document.querySelectorAll(".slide"),i=0;'
+  +'function show(){slides.forEach(function(s,j){s.classList.toggle("on",j===i)});'
+  +'document.getElementById("count").textContent=(i+1)+" / "+slides.length;'
+  +'document.getElementById("prog").style.width=((i+1)/slides.length*100)+"%"}'
+  +'function move(d){i=Math.min(slides.length-1,Math.max(0,i+d));show()}'
+  +'document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)});show();'
+  +'<\/script></body></html>';
+  return {html:html,name:name,kind:'PPT · '+slides.length+' slides',slides:slides,topic:topic,codeText:outlineText(name,slides,true)};
+}
+function generateDoc(prompt){
+  var topic=topicFromPrompt(prompt);
+  var name=document.getElementById('nameInput').value.trim()||topic;
+  var sections=docData(topic), accent=state.color;
+  var body=sections.map(function(s,i){
+    return '<h2>'+(i+1)+'. '+esc(s.h)+'</h2>'
+      +s.p.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')
+      +(s.b.length?'<ul>'+s.b.map(function(b){return '<li>'+esc(b)+'</li>'}).join('')+'</ul>':'');
+  }).join('');
+  var html='<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+'</title>'
+  +'<style>*{box-sizing:border-box}body{margin:0;background:#e8e8ea;font-family:Georgia,serif;color:#1c1c1e;padding:28px 14px}'
+  +'.page{background:#fff;max-width:760px;margin:0 auto;padding:64px 60px;box-shadow:0 12px 40px rgba(0,0,0,.18);border-radius:4px}'
+  +'.kicker{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8e}'
+  +'h1{font-size:clamp(28px,5vw,40px);line-height:1.18;margin:12px 0 8px}'
+  +'.rule{height:4px;background:'+accent+';width:72px;border-radius:99px;margin:20px 0 30px}'
+  +'h2{font-size:21px;margin:30px 0 10px}p{line-height:1.75;font-size:16.5px;margin:0 0 14px}'
+  +'li{line-height:1.7;font-size:16px;margin:6px 0}'
+  +'.foot{margin-top:44px;border-top:1px solid #e5e5e7;padding-top:16px;color:#8a8a8e;font-family:system-ui,sans-serif;font-size:12.5px;display:flex;justify-content:space-between}'
+  +'@media(max-width:600px){.page{padding:40px 26px}}'
+  +'</style></head><body><article class="page"><span class="kicker">Student document</span>'
+  +'<h1>'+esc(name)+'</h1><div class="rule"></div>'+body
+  +'<div class="foot"><span>'+esc(name)+'</span><span>Made with Forge</span></div></article></body></html>';
+  return {html:html,name:name,kind:'PDF document',sections:sections,topic:topic,codeText:outlineText(name,sections,false)};
+}
+function generateHTML(prompt){
+  if(state.type==='ppt')return generateSlides(prompt);
+  if(state.type==='pdf')return generateDoc(prompt);
+  var kind=detect(prompt);
+  var name=autoName(kind,prompt);
+  var c=CONTENT[kind];
+  var style=document.getElementById('styleSel').value;
+  var accent=state.color;
+  var dark=(style==='bold'||style==='luxury');
+  var radius=style==='playful'?'26px':(style==='minimal'?'6px':'16px');
+  var font=style==='luxury'?'Georgia,serif':'system-ui,-apple-system,Segoe UI,sans-serif';
+  var bg=dark?'#0c0c0e':'#fafafa', fg=dark?'#f5f5f4':'#111827', muted=dark?'#a8a29e':'#6b7280', card=dark?'#17171a':'#ffffff', line=dark?'#26262b':'#e5e7eb';
+  var typeLabel=state.type==='mobile'?'Mobile app':(state.type==='webapp'?'Web app':'Website');
+  var cards=c.cards.map(function(x){
+    return '<div class="card"><div class="ic">'+x[0]+'</div><h3>'+esc(x[1])+'</h3><p>'+esc(x[2])+'</p><b>'+esc(x[3])+'</b></div>';
+  }).join('');
+  var rows=c.list.map(function(x){
+    return '<div class="row"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>';
+  }).join('');
+  var html='<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+  +'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+'</title>'
+  +'<style>*{box-sizing:border-box}body{margin:0;font-family:'+font+';background:'+bg+';color:'+fg+'}'
+  +'header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;border-bottom:1px solid '+line+'}'
+  +'.logo{font-weight:800;font-size:20px}.logo i{color:'+accent+';font-style:normal}'
+  +'nav a{color:'+muted+';text-decoration:none;margin-left:20px;font-size:14px}'
+  +'.btn{background:'+accent+';color:#111;border:0;padding:13px 22px;border-radius:999px;font-weight:700;cursor:pointer;font-size:15px}'
+  +'.hero{padding:64px 28px 40px;max-width:900px;margin:0 auto;text-align:center}'
+  +'.tag{display:inline-block;border:1px solid '+line+';border-radius:999px;padding:6px 14px;font-size:12px;color:'+muted+';margin-bottom:18px}'
+  +'h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 16px;letter-spacing:-.03em}'
+  +'.hero p{color:'+muted+';font-size:18px;line-height:1.6;max-width:560px;margin:0 auto 28px}'
+  +'.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1000px;margin:0 auto;padding:20px 28px}'
+  +'.card{background:'+card+';border:1px solid '+line+';border-radius:'+radius+';padding:24px}'
+  +'.ic{font-size:34px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:18px}.card p{color:'+muted+';line-height:1.55;margin:0 0 16px;font-size:14px}'
+  +'.card b{color:'+accent+'}'
+  +'.list{max-width:760px;margin:24px auto 60px;padding:0 28px}.list h2{font-size:24px}'
+  +'.row{display:flex;justify-content:space-between;gap:16px;padding:16px 4px;border-bottom:1px solid '+line+'}'
+  +'.row span{color:'+fg+'}.row b{color:'+muted+'}'
+  +'footer{border-top:1px solid '+line+';padding:26px 28px;color:'+muted+';font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}'
+  +'@media(max-width:600px){nav{display:none}.hero{padding-top:44px}}'
+  +'</style></head><body>'
+  +'<header><div class="logo">'+esc(name)+'<i>.</i></div><nav><a href="#">Home</a><a href="#explore">Explore</a><a href="#list">'+esc(c.listTitle)+'</a></nav></header>'
+  +'<section class="hero"><span class="tag">'+typeLabel+' · '+esc(style)+' style</span>'
+  +'<h1>'+esc(c.tag)+'</h1><p>Built from your prompt: &ldquo;'+esc(prompt)+'&rdquo;</p>'
+  +'<button class="btn" onclick="this.textContent=\'✓ Done — welcome in!\'">'+esc(c.cta)+'</button></section>'
+  +'<section class="grid" id="explore">'+cards+'</section>'
+  +'<section class="list" id="list"><h2>'+esc(c.listTitle)+'</h2>'+rows+'</section>'
+  +'<footer><span>© 2026 '+esc(name)+'</span><span>Made with Forge</span></footer>'
+  +'</body></html>';
+  return {html:html,name:name,kind:kind};
+}
+
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},2200);
+}
+
+function render(result,prompt){
+  state.currentHTML=result.html;state.currentName=result.name;state.current=result;
+  document.getElementById('preview').srcdoc=result.html;
+  document.getElementById('codeText').textContent=result.codeText||result.html;
+  document.getElementById('tabCode').innerHTML=result.codeText?'☰ Outline':'&lt;/&gt; Code';
+  document.getElementById('copyBtn').textContent=result.codeText?'Copy outline':'Copy code';
+  document.getElementById('downloadBtn').textContent=
+    state.type==='ppt'?'Download PPTX':(state.type==='pdf'?'Download PDF':'Download HTML');
+  document.getElementById('urlBar').textContent='forge.app/preview/'+slug(result.name);
+  document.getElementById('metaText').textContent=result.name+' · '+result.kind+' · '+(result.html.length/1024).toFixed(1)+' KB';
+  document.getElementById('statusText').innerHTML='<b>● Live preview</b> — generated just now';
+}
+
+var STEP_LABELS=['Understanding your prompt','Designing layout & sections','Writing content','Applying style & colour','Rendering live preview'];
+function build(fromTemplate){
+  var prompt=document.getElementById('prompt').value.trim();
+  if(!prompt){toast('Type an idea first ✍️');document.getElementById('prompt').focus();return}
+  if(/\b(ppt|powerpoint|presentation|slides)\b/i.test(prompt)&&state.type!=='ppt')setType('ppt');
+  else if(/\bpdf\b/i.test(prompt)&&state.type!=='pdf')setType('pdf');
+  var btn=document.getElementById('buildBtn');btn.disabled=true;btn.innerHTML='Building…';
+  var stepsEl=document.getElementById('steps');stepsEl.className='steps show';stepsEl.innerHTML='';
+  var stepEls=STEP_LABELS.map(function(label){
+    var d=document.createElement('div');d.className='step';
+    d.innerHTML='<span class="ic"></span><span>'+label+'</span>';stepsEl.appendChild(d);return d;
+  });
+  var i=0;
+  function next(){
+    if(i>0){stepEls[i-1].className='step done';stepEls[i-1].querySelector('.ic').textContent='✓'}
+    if(i>=stepEls.length){
+      var result=generateHTML(prompt);render(result,prompt);
+      state.builds++;document.getElementById('statBuilds').textContent=state.builds;
+      state.history.unshift({prompt:prompt,name:result.name,type:state.type});
+      renderRecent();
+      btn.disabled=false;btn.innerHTML='✦ Build my app';
+      toast('✅ '+result.name+' is live in the preview');
+      if(window.innerWidth<980)document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
+    stepEls[i].className='step doing';
+    stepEls[i].querySelector('.ic').innerHTML='<span class="spin"></span>';
+    i++;setTimeout(next,340+Math.random()*260);
+  }
+  next();
+}
+function renderRecent(){
+  var el=document.getElementById('recentList');
+  if(!state.history.length){el.innerHTML='<p class="empty">Your builds in this session will appear here.</p>';return}
+  el.innerHTML='';
+  state.history.slice(0,5).forEach(function(h){
+    var b=document.createElement('button');b.type='button';b.className='recent-item';
+    b.innerHTML=esc(h.name)+'<span>'+esc(h.prompt)+'</span>';
+    b.onclick=function(){document.getElementById('prompt').value=h.prompt;setType(h.type);build()};
+    el.appendChild(b);
+  });
+}
+function setType(t){
+  state.type=t;
+  var btns=document.querySelectorAll('#typeSeg button');
+  btns.forEach(function(b){b.classList.toggle('active',b.dataset.type===t)});
+  document.getElementById('frameWrap').classList.toggle('mobile',t==='mobile');
+  document.getElementById('deviceBtn').textContent=t==='mobile'?'🖥️ Desktop view':'📱 Mobile view';
+}
+
+/* init controls */
+var chipsEl=document.getElementById('chips');
+IDEAS.slice(0,4).forEach(function(idea){
+  var b=document.createElement('button');b.type='button';b.className='chip';
+  b.textContent=idea.replace(/^A |^An /,'').slice(0,34)+'…';
+  b.title=idea;
+  b.onclick=function(){document.getElementById('prompt').value=idea;build()};
+  chipsEl.appendChild(b);
+});
+var sw=document.getElementById('swatches');
+COLORS.forEach(function(c,idx){
+  var b=document.createElement('button');b.type='button';b.className='swatch'+(idx===0?' active':'');
+  b.title=c.name;b.setAttribute('aria-label',c.name);
+  b.innerHTML='<i style="background:'+c.hex+'"></i>';
+  b.onclick=function(){
+    state.color=c.hex;state.colorName=c.name;
+    sw.querySelectorAll('.swatch').forEach(function(x){x.classList.remove('active')});
+    b.classList.add('active');
+    var prompt=document.getElementById('prompt').value.trim();
+    if(prompt&&state.currentHTML)render(generateHTML(prompt),prompt);
+  };
+  sw.appendChild(b);
+});
+state.color=COLORS[0].hex;
+document.querySelectorAll('#typeSeg button').forEach(function(b){
+  b.onclick=function(){setType(b.dataset.type)};
+});
+var tg=document.getElementById('tgrid');
+TEMPLATES.forEach(function(t){
+  var b=document.createElement('button');b.type='button';b.className='tcard';
+  b.innerHTML='<span class="emoji">'+t.icon+'</span><b>'+esc(t.title)+'</b><span>'+esc(t.desc)+'</span>';
+  b.onclick=function(){
+    document.getElementById('prompt').value=t.prompt;
+    document.getElementById('nameInput').value='';
+    setType(t.type);
+    document.getElementById('studio').scrollIntoView({behavior:'smooth'});
+    build(true);
+  };
+  tg.appendChild(b);
+});
+document.getElementById('buildBtn').onclick=function(){build()};
+document.getElementById('prompt').addEventListener('keydown',function(e){
+  if((e.metaKey||e.ctrlKey)&&e.key==='Enter')build();
+});
+document.getElementById('styleSel').onchange=function(){
+  var p=document.getElementById('prompt').value.trim();
+  if(p&&state.currentHTML)render(generateHTML(p),p);
+};
+document.getElementById('deviceBtn').onclick=function(){
+  var wrap=document.getElementById('frameWrap');
+  var mobile=!wrap.classList.contains('mobile');
+  wrap.classList.toggle('mobile',mobile);
+  this.textContent=mobile?'🖥️ Desktop view':'📱 Mobile view';
+};
+function showTab(code){
+  document.getElementById('tabPreview').classList.toggle('active',!code);
+  document.getElementById('tabCode').classList.toggle('active',code);
+  document.getElementById('stage').style.display=code?'none':'flex';
+  document.getElementById('codeView').style.display=code?'block':'none';
+}
+document.getElementById('tabPreview').onclick=function(){showTab(false)};
+document.getElementById('tabCode').onclick=function(){showTab(true)};
+document.getElementById('copyBtn').onclick=function(){
+  if(!state.currentHTML){toast('Build something first');return}
+  var text=(state.current&&state.current.codeText)||state.currentHTML;
+  function done(){toast('📋 Copied — paste it anywhere')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');done()}catch(e){toast('Copy blocked — use Download instead')}
+    ta.remove();
+  }
+};
+function downloadBlob(blob,filename){
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function makePDF(title,sections){
+  var lines=[{t:title,s:20,b:1},{t:'',s:12}];
+  sections.forEach(function(sec,i){
+    lines.push({t:(i+1)+'. '+sec.h,s:14,b:1});
+    sec.p.forEach(function(p){wrap(p,92).forEach(function(l){lines.push({t:l,s:11})});lines.push({t:'',s:11})});
+    sec.b.forEach(function(b){wrap('- '+b,90).forEach(function(l){lines.push({t:l,s:11})})});
+    lines.push({t:'',s:11});
+  });
+  function wrap(text,max){
+    var words=text.split(' '),out=[],cur='';
+    words.forEach(function(w){
+      if((cur+' '+w).trim().length>max){out.push(cur.trim());cur=w}else cur+=' '+w;
+    });
+    if(cur.trim())out.push(cur.trim());
+    return out;
+  }
+  var pages=[],page=[],y=760;
+  lines.forEach(function(l){
+    var h=l.s+7;
+    if(y-h<56){pages.push(page);page=[];y=760}
+    y-=h;page.push({t:l.t,s:l.s,b:l.b,y:y});
+  });
+  pages.push(page);
+  function escPdf(s){return s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)').replace(/[^\x20-\x7E]/g,'-')}
+  var objects=[],offsets=[];
+  function addObj(body){objects.push(body);return objects.length}
+  var fontId=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  var fontBoldId=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  var pageIds=[];
+  pages.forEach(function(pg){
+    var stream='BT\n';
+    pg.forEach(function(l){
+      if(!l.t)return;
+      stream+='/'+(l.b?'F2':'F1')+' '+l.s+' Tf 56 '+l.y+' Td ('+escPdf(l.t)+') Tj -56 '+(-l.y)+' Td\n';
+    });
+    stream+='ET';
+    var contentId=addObj('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+    var pid=addObj('<< /Type /Page /Parent PAGES_ID /MediaBox [0 0 595 842] /Contents '+contentId+' 0 R /Resources << /Font << /F1 '+fontId+' 0 R /F2 '+fontBoldId+' 0 R >> >> >>');
+    pageIds.push(pid);
+  });
+  var pagesId=addObj('<< /Type /Pages /Kids ['+pageIds.map(function(id){return id+' 0 R'}).join(' ')+'] /Count '+pageIds.length+' >>');
+  objects=objects.map(function(o){return o.replace('PAGES_ID',pagesId+' 0 R')});
+  var catalogId=addObj('<< /Type /Catalog /Pages '+pagesId+' 0 R >>');
+  var pdf='%PDF-1.4\n';
+  objects.forEach(function(body,i){
+    offsets[i]=pdf.length;
+    pdf+=(i+1)+' 0 obj\n'+body+'\nendobj\n';
+  });
+  var xref=pdf.length;
+  pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+  offsets.forEach(function(off){
+    pdf+=('0000000000'+off).slice(-10)+' 00000 n \n';
+  });
+  pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return new Blob([pdf],{type:'application/pdf'});
+}
+document.getElementById('downloadBtn').onclick=function(){
+  if(!state.currentHTML){toast('Build something first');return}
+  var cur=state.current||{};
+  if(state.type==='ppt'&&cur.slides){
+    if(window.PptxGenJS){
+      var pres=new PptxGenJS();pres.defineLayout({name:'W',width:13.33,height:7.5});pres.layout='W';
+      var accent=state.color.replace('#','').toUpperCase();
+      cur.slides.forEach(function(s,i){
+        var slide=pres.addSlide();slide.background={color:'101014'};
+        slide.addShape('rect',{x:0,y:0,w:0.14,h:7.5,fill:{color:accent}});
+        slide.addText((i+1)+' / '+cur.slides.length,{x:11.6,y:0.35,w:1.3,h:0.4,fontSize:12,color:'8E8E96',align:'right'});
+        if(i===0){
+          slide.addText(s.title,{x:0.8,y:2.1,w:11.5,h:1.8,fontSize:44,bold:true,color:'FFFFFF'});
+          slide.addText(s.sub||'',{x:0.8,y:4.0,w:11.5,h:0.6,fontSize:20,color:accent});
+        }else{
+          slide.addText(s.title,{x:0.8,y:0.7,w:11.5,h:1,fontSize:36,bold:true,color:'FFFFFF'});
+          slide.addText(s.bullets.map(function(b){return {text:b,options:{bullet:true,breakLine:true,paraSpaceAfter:16}}}),
+            {x:0.9,y:2.0,w:11.3,h:4.6,fontSize:21,color:'E4E4E7',valign:'top'});
+        }
+      });
+      pres.writeFile({fileName:slug(state.currentName)+'.pptx'});
+      toast('⬇️ PPTX downloading — open in PowerPoint');
+    }else{
+      downloadBlob(new Blob([state.currentHTML],{type:'text/html'}),slug(state.currentName)+'-slides.html');
+      toast('⬇️ Slides downloaded as HTML (PPTX library offline)');
+    }
+    return;
+  }
+  if(state.type==='pdf'&&cur.sections){
+    downloadBlob(makePDF(state.currentName,cur.sections),slug(state.currentName)+'.pdf');
+    toast('⬇️ '+slug(state.currentName)+'.pdf downloaded');
+    return;
+  }
+  downloadBlob(new Blob([state.currentHTML],{type:'text/html'}),slug(state.currentName)+'.html');
+  toast('⬇️ '+slug(state.currentName)+'.html downloaded');
+};
+
+/* first build so the preview is alive on open */
+render(generateHTML(document.getElementById('prompt').value.trim()),'');
+document.getElementById('statusText').innerHTML='<b>● Sample preview</b> — type your topic, tap Build, download free';
+</script>
+</body>
+</html>
