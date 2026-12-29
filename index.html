@@ -11,7 +11,8 @@
 <style>
 *{box-sizing:border-box}
 :root{--bg:#09090b;--panel:#121215;--panel2:#17171c;--line:#26262e;--text:#f4f4f5;--muted:#a1a1aa;--accent:#c6f16d;--accent-ink:#162006;--radius:18px}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip;overscroll-behavior-y:auto}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Sora,system-ui,-apple-system,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;min-height:40px}
@@ -83,7 +84,7 @@ select,input[type=text]{width:100%;background:#0d0d10;border:1px solid var(--lin
 .stage{background:radial-gradient(circle at 50% 0,#1c1c22,#0d0d10 65%);padding:22px;display:flex;justify-content:center;min-height:640px}
 .frame-wrap{width:100%;transition:width .35s ease}
 .frame-wrap.mobile{width:min(390px,100%)}
-iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:16px;background:#fff;display:block}
+iframe{touch-action:pan-y;width:100%;height:640px;border:1px solid var(--line);border-radius:16px;background:#fff;display:block}
 .frame-wrap.mobile iframe{border-radius:30px;height:680px}
 .codeview{display:none;background:#0a0a0d;min-height:640px;max-height:760px;overflow:auto;padding:20px}
 .codeview pre{margin:0;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.65;color:#d4d4d8;white-space:pre-wrap;word-break:break-word}
@@ -103,8 +104,9 @@ iframe{width:100%;height:640px;border:1px solid var(--line);border-radius:16px;b
 .how b{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:13px}
 .how h3{margin:10px 0 7px;font-size:18px}
 .how p{color:var(--muted);line-height:1.6;font-size:14px;margin:0}
-.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--text);color:#09090b;font-weight:700;padding:13px 18px;border-radius:999px;z-index:50;transition:transform .3s;box-shadow:0 16px 40px rgba(0,0,0,.45);font-size:14px}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--text);color:#09090b;font-weight:700;padding:13px 18px;border-radius:999px;z-index:50;transition:transform .3s;box-shadow:0 16px 40px rgba(0,0,0,.45);font-size:14px}
 .toast.show{transform:translate(-50%,0)}
+@media(hover:none) and (max-width:980px){iframe{pointer-events:none}}
 @media(max-width:980px){.studio{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,1fr)}.topnav a{display:none}.stage{padding:14px;min-height:560px}iframe{height:580px}}
 @media(max-width:560px){.wrap{padding:18px 14px 40px}.topbar{padding:13px 14px}.pill{display:none}.tgrid,.how{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.hero{padding-top:8px}.stage{padding:10px}.codeview{padding:14px}iframe{height:560px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -451,12 +453,15 @@ function generateHTML(prompt){
   return {html:html,name:name,kind:kind};
 }
 
-function toast(msg){
+var toastTimer=null;
+function toast(msg,ms){
   var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
-  setTimeout(function(){t.classList.remove('show')},2200);
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('show')},ms||2200);
 }
 
 function render(result,prompt){
+  result.builtType=state.type;
   state.currentHTML=result.html;state.currentName=result.name;state.current=result;
   document.getElementById('preview').srcdoc=result.html;
   document.getElementById('codeText').textContent=result.codeText||result.html;
@@ -596,9 +601,22 @@ document.getElementById('copyBtn').onclick=function(){
   }
 };
 function downloadBlob(blob,filename){
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=filename;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  var url=URL.createObjectURL(blob);
+  try{
+    var a=document.createElement('a');a.href=url;a.download=filename;
+    a.style.display='none';document.body.appendChild(a);a.click();
+    setTimeout(function(){a.remove()},1000);
+  }catch(e){
+    window.open(url,'_blank');
+  }
+  setTimeout(function(){URL.revokeObjectURL(url)},60000);
+  return filename;
+}
+function downloadHTMLFallback(note){
+  var name=slug(state.currentName)+'.html';
+  downloadBlob(new Blob([state.currentHTML],{type:'text/html'}),name);
+  toast('⬇️ Downloaded '+name+(note?' — '+note:''),4500);
+  document.getElementById('statusText').innerHTML='<b>● Downloaded</b> '+esc(name)+(note?' ('+esc(note)+')':'');
 }
 function makePDF(title,sections){
   var lines=[{t:title,s:20,b:1},{t:'',s:12}];
@@ -656,11 +674,17 @@ function makePDF(title,sections){
   pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
   return new Blob([pdf],{type:'application/pdf'});
 }
-document.getElementById('downloadBtn').onclick=function(){
-  if(!state.currentHTML){toast('Build something first');return}
-  var cur=state.current||{};
-  if(state.type==='ppt'&&cur.slides){
-    if(window.PptxGenJS){
+document.getElementById('downloadBtn').onclick=async function(){
+  var btn=this, label=btn.textContent;
+  if(!state.currentHTML){ /* never dead-end: build from prompt first */
+    var p0=document.getElementById('prompt').value.trim()||'Make a PPT about cybercrime awareness for students';
+    try{render(generateHTML(p0),p0)}catch(e){toast('⚠️ Build failed — edit the prompt and tap Build',4500);return}
+  }
+  var cur=state.current||{}, builtType=cur.builtType||state.type;
+  btn.disabled=true;btn.textContent='⏳ Preparing download…';
+  try{
+    if(builtType==='ppt'&&cur.slides){
+      if(!window.PptxGenJS)throw new Error('PPTX library did not load');
       var pres=new PptxGenJS();pres.defineLayout({name:'W',width:13.33,height:7.5});pres.layout='W';
       var accent=state.color.replace('#','').toUpperCase();
       cur.slides.forEach(function(s,i){
@@ -676,21 +700,27 @@ document.getElementById('downloadBtn').onclick=function(){
             {x:0.9,y:2.0,w:11.3,h:4.6,fontSize:21,color:'E4E4E7',valign:'top'});
         }
       });
-      pres.writeFile({fileName:slug(state.currentName)+'.pptx'});
-      toast('⬇️ PPTX downloading — open in PowerPoint');
-    }else{
-      downloadBlob(new Blob([state.currentHTML],{type:'text/html'}),slug(state.currentName)+'-slides.html');
-      toast('⬇️ Slides downloaded as HTML (PPTX library offline)');
+      await pres.writeFile({fileName:slug(state.currentName)+'.pptx'});
+      toast('⬇️ PPTX downloading — open in PowerPoint',4500);
+      document.getElementById('statusText').innerHTML='<b>● Downloaded</b> '+esc(slug(state.currentName)+'.pptx');
+      return;
     }
-    return;
+    if(builtType==='pdf'&&cur.sections){
+      try{
+        downloadBlob(makePDF(state.currentName,cur.sections),slug(state.currentName)+'.pdf');
+        toast('⬇️ '+slug(state.currentName)+'.pdf downloaded',4500);
+        document.getElementById('statusText').innerHTML='<b>● Downloaded</b> '+esc(slug(state.currentName)+'.pdf');
+      }catch(e){downloadHTMLFallback('PDF failed, HTML version instead')}
+      return;
+    }
+    downloadHTMLFallback('');
+  }catch(e){
+    /* PPTX CDN blocked/failed etc: still give a usable slides file */
+    try{downloadHTMLFallback('PPTX unavailable, slides HTML instead')}
+    catch(e2){toast('⚠️ Download blocked by browser — try Copy outline',5000)}
+  }finally{
+    btn.disabled=false;btn.textContent=label;
   }
-  if(state.type==='pdf'&&cur.sections){
-    downloadBlob(makePDF(state.currentName,cur.sections),slug(state.currentName)+'.pdf');
-    toast('⬇️ '+slug(state.currentName)+'.pdf downloaded');
-    return;
-  }
-  downloadBlob(new Blob([state.currentHTML],{type:'text/html'}),slug(state.currentName)+'.html');
-  toast('⬇️ '+slug(state.currentName)+'.html downloaded');
 };
 
 /* first build so the preview is alive on open */
